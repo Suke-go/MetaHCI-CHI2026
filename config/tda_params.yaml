@@ -1,0 +1,88 @@
+# TDA (Topological Data Analysis) パラメータ設定
+
+# Phase 2: Network Modeling
+network_modeling:
+  data:
+    year_start: 1999
+    year_end: 2025
+    source_type: null  # e.g. "conference" to enforce conference-only
+    work_types: null  # e.g. ["proceedings-article", "journal-article"]
+
+  sampling:
+    max_papers: 2000
+    strategy: "random"  # random or stratified_venue
+    seed: 42
+    dedupe: true
+
+  embedding:
+    model_name: "models/embedding-001"  # Gemini Embedding model
+    task_type: "SEMANTIC_SIMILARITY"
+    normalize: true
+    batch_size: 32
+    max_retries: 5
+    initial_delay: 1.0
+
+  similarity:
+    metric: "cosine"  # "cosine" or "euclidean"
+    distance_threshold: null  # null = auto-calculate from similarity
+
+  citation:
+    enable: true
+    cross_field_weight: 2.0  # 分野外引用の重み
+    within_field_weight: 1.0
+
+# Phase 2.3: Vietoris-Rips Complex Filtration
+simplicial_complex:
+  method: "vietoris_rips"  # "vietoris_rips" or "alpha"
+  library: "gudhi"  # "gudhi" or "ripser"
+  
+  # Filtration parameters
+  filtration:
+    min_epsilon: 0.0
+    max_epsilon: null  # null = auto-calculate from distance matrix
+    max_epsilon_quantile: 0.95  # used when max_epsilon is null
+    num_steps: 100  # フィルトレーションステップ数
+    step_size: null  # null = auto-calculate
+    
+  # Complex construction limits (for memory efficiency)
+  max_dimension: 3  # 最大次元（2-simplexまで = 三角形）
+  max_simplices: 10000000  # 最大シンプレックス数（メモリ制限）
+
+# Phase 3: Void Detection
+void_detection:
+  homology:
+    dimensions: [0, 1, 2]  # 計算するホモロジー次元
+    min_persistence: 0.1  # 最小持続性（ノイズ除去）
+    max_persistence: null  # 最大持続性（null = 制限なし）
+
+  filtering:
+    top_k: 20  # 抽出するTop-K Void
+    persistence_percentile: 95  # 95パーセンタイル以上のVoidを抽出
+    
+  boundary_analysis:
+    min_boundary_size: 3  # 境界の最小サイズ（論文数）
+    max_boundary_size: 50  # 境界の最大サイズ
+    include_metadata: true  # Venue, Topics等のメタデータを含める
+
+# Phase 4: Insights
+insights:
+  hypothetical_papers:
+    enable: true
+    max_per_void: 3  # Voidあたりの仮想論文数
+    
+  recommendations:
+    max_venue_pairs: 20
+    max_boundary_papers: 50
+
+# General
+general:
+  cache_enabled: true
+  cache_dir: "./data/cache"
+  results_dir: "./results"
+  verbose: true
+  parallel: false  # 並列処理（将来対応）
+
+
+
+
+

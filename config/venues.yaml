@@ -1,0 +1,126 @@
+# カンファレンス定義
+# Topological Void Scoutingで分析対象とするカンファレンスの設定
+
+venues:
+  # Core HCI Stratum
+  chi:
+    acronym: "CHI"
+    full_name: "ACM Conference on Human Factors in Computing Systems"
+    search_queries:
+      - "Human Factors in Computing Systems"
+      - "CHI Conference"
+    stratum: "core_hci"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 1  # 最高優先度
+
+  uist:
+    acronym: "UIST"
+    full_name: "ACM Symposium on User Interface Software and Technology"
+    search_queries:
+      - "User Interface Software and Technology"
+      - "UIST Symposium"
+    stratum: "core_hci"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 1
+
+  cscw:
+    acronym: "CSCW"
+    full_name: "ACM Conference on Computer-Supported Cooperative Work"
+    search_queries:
+      - "Computer-Supported Cooperative Work"
+      - "CSCW Conference"
+    stratum: "core_hci"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 1
+
+  ubicomp:
+    acronym: "UbiComp"
+    full_name: "ACM International Joint Conference on Pervasive and Ubiquitous Computing"
+    search_queries:
+      - "Pervasive and Ubiquitous Computing"
+      - "UbiComp"
+      - "IMWUT"
+    stratum: "core_hci"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 2
+
+  # Visual & Spatial Computing Stratum
+  vis:
+    acronym: "VIS"
+    full_name: "IEEE VIS"
+    search_queries:
+      - "IEEE Visualization"
+      - "IEEE VIS"
+      - "InfoVis"
+      - "SciVis"
+    stratum: "visual_spatial"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 2
+
+  siggraph:
+    acronym: "SIGGRAPH"
+    full_name: "ACM SIGGRAPH"
+    search_queries:
+      - "SIGGRAPH"
+      - "ACM SIGGRAPH"
+    stratum: "visual_spatial"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 2
+
+  # AI & Machine Learning Stratum
+  neurips:
+    acronym: "NeurIPS"
+    full_name: "Neural Information Processing Systems"
+    search_queries:
+      - "Neural Information Processing Systems"
+      - "NeurIPS"
+      - "NIPS"
+    stratum: "ai_ml"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 1
+
+  iclr:
+    acronym: "ICLR"
+    full_name: "International Conference on Learning Representations"
+    search_queries:
+      - "Learning Representations"
+      - "ICLR"
+    stratum: "ai_ml"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 2
+
+  cvpr:
+    acronym: "CVPR"
+    full_name: "Conference on Computer Vision and Pattern Recognition"
+    search_queries:
+      - "Computer Vision and Pattern Recognition"
+      - "CVPR"
+    stratum: "ai_ml"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 2
+
+  # Human-Robot & Cognitive Stratum
+  hri:
+    acronym: "HRI"
+    full_name: "ACM/IEEE International Conference on Human-Robot Interaction"
+    search_queries:
+      - "Human-Robot Interaction"
+      - "HRI Conference"
+    stratum: "human_robot_cognitive"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 2
+
+  cogsci:
+    acronym: "CogSci"
+    full_name: "Annual Meeting of the Cognitive Science Society"
+    search_queries:
+      - "Cognitive Science Society"
+      - "CogSci"
+    stratum: "human_robot_cognitive"
+    years: [2021, 2022, 2023, 2024, 2025, 2026]
+    priority: 2
+
+
+
+
+

@@ -1,0 +1,81 @@
+# OpenAlex Venue Configuration for HCI Literature
+# 
+# These IDs are used to filter papers from major HCI venues.
+# IDs can be found via OpenAlex API: https://api.openalex.org/sources?search=CHI
+
+venues:
+  # Primary HCI Conferences
+  chi:
+    name: "CHI Conference on Human Factors in Computing Systems"
+    openalex_id: "S4210172589"
+    type: "conference"
+    priority: 1
+    
+  uist:
+    name: "ACM Symposium on User Interface Software and Technology"
+    openalex_id: "S1135341177"
+    type: "conference"
+    priority: 1
+    
+  cscw:
+    name: "ACM Conference on Computer-Supported Cooperative Work"
+    openalex_id: "S1127325140"
+    type: "conference"
+    priority: 1
+    
+  # Secondary HCI Venues
+  ubicomp:
+    name: "ACM International Joint Conference on Pervasive and Ubiquitous Computing"
+    openalex_id: "S4210207158"
+    type: "conference"
+    priority: 2
+    
+  dis:
+    name: "ACM Conference on Designing Interactive Systems"
+    openalex_id: "S4210188580"
+    type: "conference"
+    priority: 2
+    
+  iui:
+    name: "ACM International Conference on Intelligent User Interfaces"
+    openalex_id: "S4210174815"
+    type: "conference"
+    priority: 2
+    
+  # HCI Journals
+  tochi:
+    name: "ACM Transactions on Computer-Human Interaction"
+    openalex_id: "S166093332"
+    type: "journal"
+    priority: 1
+    
+  ijhcs:
+    name: "International Journal of Human-Computer Studies"
+    openalex_id: "S205292342"
+    type: "journal"
+    priority: 2
+
+# Data collection parameters
+collection:
+  start_year: 1990
+  end_year: 2024
+  
+  # OpenAlex API settings
+  api:
+    email: "research@example.com"  # Set your email for polite pool
+    per_page: 200
+    max_retries: 3
+    retry_delay: 5
+    
+  # Fields to retrieve
+  select_fields:
+    - "id"
+    - "doi"
+    - "title"
+    - "publication_year"
+    - "abstract_inverted_index"
+    - "concepts"
+    - "authorships"
+    - "cited_by_count"
+    - "referenced_works"
+    - "primary_location"

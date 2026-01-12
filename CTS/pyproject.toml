@@ -1,0 +1,68 @@
+[project]
+name = "tda-cts"
+version = "0.1.0"
+description = "Computational Time Series analysis for HCI literature using TDA and causal inference"
+readme = "README.md"
+requires-python = ">=3.9,<3.12"
+dependencies = [
+    # Core NLP
+    "spacy>=3.5,<4.0",
+    "scispacy>=0.5.4",
+    # Word Embeddings (Gensim 4.x for Python 3.11 compatibility)
+    "gensim>=4.0,<5.0",
+    # TDA
+    "gudhi>=3.9.0",
+    # Causal Inference
+    "tigramite>=5.2",
+    # Higher-order Networks
+    "xgi>=0.7",
+    # Data Collection
+    "pyalex>=0.13",
+    # Data Processing
+    "numpy>=1.24,<2.0",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    # BibTeX Processing
+    "bibtexparser>=2.0.0b2",
+    # Utilities
+    "tqdm",
+    "python-dotenv",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "black",
+    "ruff",
+    "mypy",
+]
+notebooks = [
+    "jupyter",
+    "matplotlib",
+    "seaborn",
+    "plotly",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=7.0",
+    "black>=23.0",
+    "ruff>=0.1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]

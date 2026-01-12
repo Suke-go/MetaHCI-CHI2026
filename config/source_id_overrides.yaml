@@ -1,0 +1,3 @@
+# Manual overrides for OpenAlex source IDs.
+# Use venue keys from config/venues.yaml as keys.
+chi: "https://openalex.org/S4306418550"

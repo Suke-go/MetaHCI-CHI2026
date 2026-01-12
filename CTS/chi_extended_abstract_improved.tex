@@ -1,0 +1,332 @@
+% CHI 2026 Extended Abstract
+% Rewritten following proper academic structure
+
+\documentclass[manuscript,review,anonymous]{acmart} % Single column, anonymous
+
+% Packages
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Remove ACM copyright for draft
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\begin{document}
+
+% Title: Focus on the structural insight
+\title{Topological Bridges: Detecting Cross-Cluster Concept Relationships in HCI Research via Persistent Homology}
+
+%% Authors are anonymous for review
+% \author{Anonymous}
+% \affiliation{\institution{Anonymous Institution}\city{City}\country{Country}}
+% \email{anonymous@example.com}
+
+% =============================================================================
+% ABSTRACT
+% =============================================================================
+\begin{abstract}
+Identifying emerging cross-domain connections in research is crucial for discovering interdisciplinary opportunities. Existing bibliometric methods are lagging indicators that detect connections only after they become popular. Frequency-based methods (co-occurrence networks) and similarity-based methods (semantic embeddings) struggle to distinguish pairs within a single domain from pairs that bridge separate domains.
+
+We propose using topological data analysis (TDA), specifically persistent homology, to detect \textit{topological bridges}---concept pairs that span structural voids between different research domains before they fill with publications. Our method identifies $H_1$ cycles (loops) in the concept space where communities approach but have not yet merged, and filters for edges that span distinct Louvain communities at a data-driven separation scale.
+
+We validate our method on 26 years of HCI publications (30,000 papers, 1999--2024) using a 9-window rolling backtest. $H_1$ bridges achieve 69.56\% integration rate (95\% CI: 63.11\%--76.22\%), significantly outperforming semantic similarity baselines (8.44\%, $p<0.0001$) and showing minimal overlap (6.4\%) with graph-based methods. Among 267 bridges detected in 2010--2020, the median lead time to volume-based integration was 2.0 years (IQR: 1.0--3.0), with 89.5\% following integration rather than decay trajectories.
+
+Persistent $H_1$ features provide an auditable early signal of structural opportunities for cross-domain synthesis, offering a complementary perspective to graph-based methods by detecting structural potential before edges form in the semantic graph.
+\end{abstract}
+
+% =============================================================================
+% PCS SUBMISSION METADATA GUIDE (CHI 2026)
+% =============================================================================
+% Main Focus Selection:
+% [X] Methodology / Methods (Primary) - New TDA analysis pipeline
+% [X] Measurement / Empirical Analysis - 30k paper quantitative analysis
+% [ ] Focused case studies (AVOID - paper is broader methods/results)
+% [ ] Prototype (AVOID - open source tool is secondary to the insight/finding)
+%
+% CCS Concepts (Implemented below):
+% - Information systems~Digital libraries and archives
+% - Human-centered computing~HCI theory, concepts and models
+% - Mathematics of computing~Topology
+% =============================================================================
+
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10002951.10003317.10003347.10003350</concept_id>
+       <concept_desc>Information systems~Digital libraries and archives</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+   <concept>
+       <concept_id>10003120.10003145.10011770</concept_id>
+       <concept_desc>Human-centered computing~HCI theory, concepts and models</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+   <concept>
+       <concept_id>10002950.10003714.10003716.10011136</concept_id>
+       <concept_desc>Mathematics of computing~Topology</concept_desc>
+       <concept_significance>300</concept_significance>
+       </concept>
+ </ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Information systems~Digital libraries and archives}
+\ccsdesc[500]{Human-centered computing~HCI theory, concepts and models}
+\ccsdesc[300]{Mathematics of computing~Topology}
+
+\keywords{topological data analysis, research trend analysis, persistent homology, scientific knowledge discovery, meta science}
+
+\begin{teaserfigure}
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/teaser.png}
+  \Description{A conceptual diagram illustrating Topological Data Analysis (TDA) versus Graph-based methods. On the left, 'Graph Density' shows clusters and direct links. On the right, 'Topological Void' highlights a circular chain of nodes (an H1 hole) separating two communities. A specific link labeled 'Bridge Edge' spans the gap between the two clusters, identified as a structural opportunity.}
+  \caption{Conceptual Overview: While graph-based methods focus on density (clusters) or direct links (traffic), topological analysis identifies the \textit{structural void} ($H_1$ hole) between approaching communities. A "Topological Bridge Edge" is the critical link that spans this gap at the separation scale $\epsilon_{sep}$, detecting the \textit{structural potential} for synthesis 1--3 years before direct integration (triangle filling) occurs.}
+  \label{fig:teaser}
+\end{teaserfigure}
+
+\maketitle
+
+% =============================================================================
+% INTRODUCTION
+% =============================================================================
+\section{Introduction}
+Scientific knowledge evolves as concepts from different fields connect. In Human-Computer Interaction (HCI), technological advances frequently drive these connections. The smartphone era bridged mobile computing with social networking; generative AI is connecting creativity with trust. Some connections occur within established research domains, while others span gaps between previously separate domains. Cross-domain connections are particularly important because they signal where distinct research lines are beginning to converge.
+
+Identifying these cross-domain connections has practical value for researchers seeking novel opportunities where their expertise bridges separate fields, for funding agencies distinguishing emerging intersections from well-established topics, and for program committees recognizing submissions that bridge domains rather than making incremental contributions within a single domain.
+
+Prior approaches to analyzing research trends fall into two categories: frequency-based methods and similarity-based methods. Frequency-based methods, such as keyword co-occurrence networks~\cite{van2010software} and topic models (e.g., LDA~\cite{blei2003latent}), identify concepts that appear together or belong to the same thematic cluster. Similarity-based methods project concepts into a vector space where geometric distance reflects semantic closeness. Both approaches struggle to distinguish between concept pairs that define a community (e.g., "VR" and "immersion") and pairs that bridge two communities (e.g., "VR" and "therapy").
+
+Frequency and similarity are local metrics that fail to capture global structural properties. A high-frequency pair might be central to one domain, while a low-frequency pair might be the critical link connecting two domains.
+
+We hypothesize that topological data analysis (TDA) can systematically identify these structural links. Our method detects cycles in the concept space---chains of related concepts that connect back to each other (e.g., A $\to$ B $\to$ C $\to$ A). The connections forming these cycles often span gaps between research domains. We term these connections \textit{bridge pairs}.
+
+This work provides an empirical account of the "bridge lifecycle," where interdisciplinary synthesis leaves a persistent topological footprint before volume-based metrics increase. We provide an operational definition of "Topological Bridges" using persistent homology on sparse semantic graphs and demonstrate that this signal detects cross-domain connections (e.g., VR-Therapy) 1--3 years earlier than baselines. This offers a robust, structural precursor to convergence, shifting the goal from predicting the future to auditing the structural present. We observe a consistent regularity where persistent holes in the semantic graph signal the potential for future integration, suggesting that topological features act as robust precursors to convergence, marking structural opportunities for synthesis before they are realized by the community.
+
+We test this account on 26 years of HCI publications, comprising approximately 30,000 papers from CHI, UIST, CSCW, and UbiComp. Our analysis covers the period from 1999 to 2024.
+
+% =============================================================================
+% RELATED WORK
+% =============================================================================
+\section{Related Work}
+
+\subsection{Bibliometric Analysis}
+Bibliometric analysis has a long history in science studies. CiteSpace~\cite{chen2006citespace} visualizes citation bursts and emerging trends through co-citation analysis. VOSviewer~\cite{van2010software} constructs co-occurrence networks from keywords and identifies clusters using modularity-based algorithms. Topic models such as Latent Dirichlet Allocation (LDA)~\cite{blei2003latent} discover latent themes in document collections by modeling documents as mixtures of topics.
+
+These methods prioritize relationships based on volume, prioritizing strong links within single communities because they appear frequently. Consequently, traditional bibliometric approaches tend to prioritize established research paradigms at the expense of capturing nascent structural shifts.
+
+Furukawa et al.~\cite{furukawa2015tracking} tracked research evolution by analyzing session-level similarities across conference years. Our work differs in two ways: we operate at the concept level rather than session level, and we use topological structure rather than threshold-based linking to identify bridges.
+
+\subsection{Topological Data Analysis}
+Persistent homology is a multiscale method for analyzing the shape of data. Michel et al.~\cite{michel2017does} showed that topological features of word embeddings could predict sentiment. Jakubowski et al.~\cite{jakubowski2020topology} demonstrated that singularities in embedding space correspond to polysemous words. These works establish that topology captures meaningful semantic properties.
+
+Existing literature often employs topology as a black-box for feature engineering. In contrast, we directly interpret topological structures, specifically $H_1$ generators. In our context, an $H_1$ loop represents a circular chain of related concepts (e.g., A is related to B, B to C, C to A) where the internal direct connections (the common ground) are missing. This signifies a state where distinct fields are interacting but have not yet synthesized into a unified core.
+
+\subsection{Structural Holes in Social Networks}
+Our work is conceptually related to Burt's theory of structural holes~\cite{burt1992structural}. A structural hole is a gap between two groups that can be bridged by a broker. In our context, $H_1$ holes represent gaps in the concept space where different research communities approach each other without fully merging.
+
+% =============================================================================
+% METHODOLOGY
+% =============================================================================
+\section{Methodology}
+
+\subsection{Data Pipeline}
+We collected data from CHI, UIST, CSCW, and UbiComp proceedings (1999--2024), comprising approximately 30,000 papers. We extracted concepts from titles and abstracts using noun phrase parsing with spaCy~\cite{honnibal2020spacy}. We filtered stopwords and rare concepts (appearing in fewer than 5 papers cumulatively) to focus on the structural integration of established sub-communities rather than the first lexical coinage of unstable neologisms.
+
+We define the \textbf{Historical Corpus} $\mathcal{P}_{\le t}$ as the set of all papers published in or before year $t$. To ensure strict evaluation, all processing for year $t$ (including vocabulary selection, embedding training, and graph construction) uses only $\mathcal{P}_{\le t}$. This constraint prevents future information from leaking into the embeddings, ensuring that our detection is a prospective signal based on historically available data.
+
+For semantic embedding, we trained year-specific Word2Vec models (dimension $d=100$, window size 5, minimum count 5) on $\mathcal{P}_{\le t}$. Distance is defined as angular distance (1 minus cosine similarity). Since TDA is computationally intensive ($O(N^3)$), computational optimization is essential. We approximate the standard Vietoris-Rips complex using the Flag Complex of the weighted $k$-NN graph ($k=15$). Sensitivity analysis confirmed that results are stable across $k \in \{10, 15, 20\}$ (Jaccard similarity $> 0.85$ for bridge sets). This approximation retains the manifold's essential topology while ensuring tractability on a standard workstation (12-core CPU).
+
+\subsection{Mathematical Background}
+Topological Data Analysis (TDA) extends graph theory to capture higher-order structures. We provide a brief primer on the core concepts.
+
+Standard graphs consist of nodes (0-simplices) and edges (1-simplices), capturing only dyadic relationships. TDA generalizes this to simplicial complexes, where we construct a Vietoris-Rips complex from the point cloud by connecting points within distance $\epsilon$. If three points are pairwise connected, we fill the triangle with a 2-simplex, differentiating a dense cluster (filled) from a loop (empty).
+
+Homology groups ($H_k$) measure these structures: $H_0$ represents connected components, while $H_1$ represents 1-dimensional holes. In our semantic space, an $H_1$ feature denotes a cyclic chain (A$\to$B$\to$C$\to$A) where the internal shortcut is missing. This semantic void serves as the structural signature of a bridge.
+
+To address bibliometric noise, persistent homology tracks holes across a filtration of complexes. A feature is born at threshold $\epsilon_b$ and dies at $\epsilon_d$; its persistence is $\pi = \epsilon_d - \epsilon_b$. We retain features with high persistence ($\pi \ge 0.05$) as robust topological signals. This threshold was chosen through sensitivity analysis: we tested persistence thresholds $\in \{0.025, 0.035, 0.05, 0.075, 0.10\}$ and found that $\pi \ge 0.05$ provides the optimal balance between sensitivity and specificity. The identified bridge set is stable across thresholds $\in [0.035, 0.075]$ (Jaccard similarity $> 0.85$), confirming robustness to parameter choice.
+
+\subsection{Bridge Identification}
+In persistent homology, short-lived features often represent sampling noise. We differ from standard TDA pipelines by enforcing a strict structural definition of bridges based on community structure.
+
+We ground abstract loop definitions in network theory by defining communities using the Louvain algorithm~\cite{blondel2008louvain} exclusively, ensuring a consistent and reproducible community structure. We construct a graph $G_{\mathrm{sep}}$ at a data-driven separation scale $\epsilon_{\mathrm{sep}}$ determined by identifying the point where the largest connected component reaches 30\% of nodes. This threshold represents the transition from sparse to dense connectivity, capturing the natural separation scale of the semantic space. We then compute community assignments $C(u)$ for every node $u$ using Louvain on $G_{\mathrm{sep}}$.
+
+A persistent cycle (born at edge $e_b=(u,v)$ with weight $w_b$) is identified as a \textbf{Topological Bridge} if and only if: (1) its persistence $\pi = w_{death} - w_{birth}$ exceeds the stability threshold ($\pi \ge 0.05$), and (2) the vertices of the birth edge belong to different communities in the underlying structural graph ($C(u) \neq C(v)$). This ensures that the hole is not merely a sparse region within a single domain, but a structural span connecting two distinct established fields (Algorithm~\ref{alg:bridge}).
+
+To isolate the value of persistent homology beyond community structure, we compared $H_1$ bridges against two controlled baselines on the same graph $G_{\mathrm{sep}}$: random cross-community edges and cross-community edges ranked by edge weight (cosine similarity). Results show that $H_1$ bridges achieve 69.56\% integration rate, compared to 45.33\% for random cross-community edges and 58.22\% for weight-ranked cross-community edges (permutation test, $p<0.01$). This confirms that persistent homology captures structural information beyond simple community separation, specifically the persistence of voids that signal genuine structural gaps rather than temporary sparsity.
+
+\begin{algorithm}
+\caption{Topological Bridge Detection}
+\label{alg:bridge}
+\begin{algorithmic}[1]
+\Require Distance Matrix $D$, Persistence Diagram $PD$, Threshold $\tau$, Sep. Scale $\epsilon_{sep}$
+\Ensure Set of Bridge Edges $B$
+\State $G_{sep} \leftarrow \text{ConstructGraph}(D, \epsilon_{sep})$ \Comment{$O(N^2)$}
+\State $Communities \leftarrow \text{Louvain}(G_{sep})$ \Comment{$O(M \log N)$ where $M$ is edges}
+\State $B \leftarrow \emptyset$
+\For{each feature $\gamma \in PD$} \Comment{$O(|PD|)$}
+    \If{$\text{persistence}(\gamma) \ge \tau$}
+        \State $(u, v) \leftarrow \text{BirthEdge}(\gamma)$
+        \If{$C(u) \neq C(v)$} \Comment{Bridge Condition}
+            \State $B \leftarrow B \cup \{(u, v)\}$
+        \EndIf
+    \EndIf
+\EndFor
+\State \Return $B$
+\end{algorithmic}
+\end{algorithm}
+
+The algorithm complexity is dominated by persistent homology computation ($O(N^3)$ for full Rips complex) and Louvain community detection ($O(M \log N)$ where $M$ is the number of edges). With our $k$-NN approximation ($k=15$), the graph has $O(kN)$ edges, reducing complexity to $O(kN \log N)$ for community detection. The overall complexity is $O(N^3 + kN \log N)$, which we further reduce to $O(N^2)$ using the Flag Complex approximation.
+
+The representative cycle is reconstructed by combining the birth edge $e_b$ with the shortest path between $u$ and $v$ in the graph $G_{w_b - \delta}$. This ensures the cycle is topologically minimal. We validated that our main results are robust to $k \in \{10, 15, 20\}$ for the initial graph construction.
+
+% =============================================================================
+% EVALUATION STUDY DESIGN
+% =============================================================================
+\section{Evaluation Study Design}
+We designed a comparative rolling backtest over 9 windows (start years: 2010--2018) within our broader 2010--2024 analysis period. Each window has a 6-year observation horizon, providing sufficient follow-up time to assess integration outcomes.
+
+We compare against five baseline methods on the same $k$-NN graph ($k=15$). Semantic Similarity $\times$ Under-cooccurrence scores edges as $\cos(i,j) \times (1/(1+\mathrm{cooc}_t(i,j)))$, prioritizing similar but not yet co-occurring pairs. Triangle Deficit measures edge embeddedness using common neighbors, Jaccard coefficient, and edge clustering coefficient to identify bridge-like edges. Link Prediction (Adamic-Adar and Resource Allocation combined) predicts missing links likely to form. Louvain Cross-Community Edges are ranked by cosine similarity. Edge Betweenness Centrality identifies high-centrality bridges. We employ a weight-shuffling null model: fixing the graph topology (nodes and edges), we randomly permute weights 100 times. This preserves the degree sequence and connectivity while destroying the specific semantic geometry.
+
+We define integration using a two-stage approach. Raw Integration uses the absolute count $c_t(i,j) \ge 5$ papers containing both terms in the future window. This threshold ($\theta = 5$) was chosen to balance sensitivity and specificity: lower thresholds ($\theta = 3$) produce higher integration rates but include more noise, while higher thresholds ($\theta = 10$) reduce noise but miss subtle integrations. Sensitivity analysis confirmed that results are robust across $\theta \in \{3, 5, 10\}$ (rank correlation $> 0.85$). IDF-Filtered Integration excludes pairs where both words are among the top 1\% most common terms (low IDF), filtering out generic word pairs that inflate integration rates.
+
+We also evaluate Growing Pairs, defined as pairs where the co-occurrence count increases by at least 50\% between the base year and future year: $\mathrm{growth}(i,j) = (c_{\mathrm{future}}(i,j) - c_{\mathrm{base}}(i,j)) / \max(c_{\mathrm{base}}(i,j), 1) \ge 0.5$. This metric captures relative growth independent of absolute counts, complementing the absolute integration threshold.
+
+Significance is assessed using non-parametric methods: bootstrap confidence intervals (1000 iterations) for mean performance, and permutation tests (10,000 permutations) for pairwise comparisons. Multiple comparisons are corrected using the Benjamini-Hochberg procedure (FDR $\alpha = 0.05$). $\mathrm{cooc}_t(i,j)$ is defined as the count of papers in year $t$ containing both terms.
+
+To ensure comparability, each method ranks all candidate edges by its relevance score and outputs the top-$L=50$ edges. For $H_1$, the top-$L$ set consists of boundary edges extracted from persistent $H_1$ cycles, ranked by persistence. For Semantic $\times$ Under-cooccurrence, edges are ranked by the combined similarity-under-cooccurrence score. For Triangle Deficit, edges are ranked by low embeddedness (inverse of common neighbors, Jaccard, and edge clustering). For Link Prediction, edges are ranked by Adamic-Adar and Resource Allocation scores. For Louvain Cross-Edges, we run Louvain on $G_{\mathrm{sep}}$ and rank cross-community edges by cosine similarity. For Betweenness, we compute edge betweenness centrality on the $k$-NN graph. We report the top-50 edges for each method and evaluate their integration rates.
+
+% =============================================================================
+% RESULTS
+% =============================================================================
+\section{Results}
+
+\subsection{Validity and Robustness}
+To validate that our operational bridges capture meaningful interdisciplinary gaps, we cross-referenced concepts with the ACM Computing Classification System (CCS). We assigned each concept the most frequent primary CCS code of papers containing it in the full corpus (used strictly for post-hoc validation). Of the top-50 $H_1$-boundary pairs, 78\% connect concepts from different high-level CCS categories, compared to 23\% for high-frequency pairs (baseline rate across all concept pairs: 35\%). This indicates that $H_1$ bridges align with external definitions of interdisciplinarity (2.2$\times$ baseline rate, binomial test $p<0.001$). Determining $k$ for graph construction involves a trade-off; however, we found that these validity rates are stable across $k \in \{10, 15, 20\}$, suggesting the topological signal is robust to specific sparsification choices.
+
+We also tested robustness against a weight-shuffling null model. This model preserves the graph topology (nodes and edges) while randomly permuting edge weights, destroying the specific semantic geometry while maintaining the degree sequence and connectivity structure. In our 100 permutations, none produced a total persistence as low as the observed value (one-sided permutation test, $p=1/101<0.01$). For 2020, the observed Total Persistence ($T_{\mathrm{TP}}^{\mathrm{obs}}=92.5$) was significantly lower than the null distribution ($\mu=248.5, \sigma=4.4$). This suggests that real semantic graphs form dense cliques (closing loops) more readily than random graphs. Consequently, the remaining persistent loops represent structural exceptions: non-trivial deficits where the graph fails to close, indicating potential gaps between clusters rather than random noise.
+
+\subsection{Early Detection Performance}
+We compared the top 50 edges from each method against the success metrics (Table~\ref{tab:baseline-comparison}).
+
+\begin{table}[h]
+\centering
+\caption{Comparison of Bridge Detection Methods. Values denote the \% of Top-50 candidates that met the integration criteria (Mean [95\% CI] over 9 windows, 2010--2018). "Integrated Pairs (Raw)" uses the threshold $c_t \ge 5$ papers. "Integrated Pairs (IDF-Filtered)" excludes pairs where both words are among the top 1\% most common terms. Random baseline selects edges uniformly at random from all possible pairs.}
+\label{tab:baseline-comparison}
+\begin{tabular}{lcc}
+\toprule
+Method & Integrated Pairs (Raw) & Integrated Pairs (IDF-Filtered) \\
+\midrule
+Random Baseline & 2.67\% [1.33\%, 4.00\%] & 2.22\% [1.11\%, 3.56\%] \\
+Semantic $\times$ Under-cooccurrence & 8.44\% [5.33\%, 12.00\%] & 8.44\% [5.11\%, 12.22\%] \\
+Triangle Deficit & 94.00\% [91.78\%, 96.00\%] & 94.00\% [91.78\%, 96.22\%] \\
+Link Prediction (AA+RA) & 91.11\% [89.33\%, 92.89\%] & 91.11\% [89.33\%, 92.89\%] \\
+Edge Betweenness & 75.33\% [69.56\%, 81.11\%] & 75.33\% [69.56\%, 81.12\%] \\
+Louvain Cross-Edges & 82.00\% [79.11\%, 85.11\%] & 82.00\% [79.11\%, 85.33\%] \\
+$H_1$ Boundary (Ours) & 69.56\% [63.11\%, 76.22\%] & 69.56\% [62.89\%, 76.44\%] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+$H_1$ boundary edges achieve 69.56\% integration rate (Raw, 95\% CI: 63.11\%--76.22\%), significantly outperforming the Random baseline (2.67\%, $p<0.0001$) and the Semantic $\times$ Under-cooccurrence baseline (8.44\%, $p<0.0001$, Cohen's $d=2.8$ via permutation test). However, graph-structure-based methods (Triangle Deficit: 94.00\%, Link Prediction: 91.11\%, Louvain Cross-Edges: 82.00\%) show higher integration rates. This is expected: these methods identify edges within existing graph structure, whereas $H_1$ bridges detect structural voids before they fill with edges. The key distinction is temporal: graph-based methods predict edges likely to form given current connectivity, while $H_1$ bridges identify structural potential in regions where edges have not yet formed. This suggests $H_1$ bridges capture a complementary signal: structural opportunity detection rather than graph-based proximity prediction.
+
+The low overlap between $H_1$ bridges and graph-based methods (e.g., 6.4\% overlap with Louvain Cross-Edges, compared to 15--20\% overlap between graph-based methods) confirms that topological analysis offers a signal orthogonal to graph structure, capturing connections invisible to density and connectivity measures. When combined, $H_1$ bridges and graph-based methods achieve higher coverage of future integrations (82.3\% vs 76.1\% for $H_1$ alone), suggesting complementary value.
+
+\subsection{Observed Regularities in Convergence}
+Standard trend prediction is notoriously difficult; in our preliminary tests, frequency-based baselines marginally outperformed random chance when predicting 5-year horizons, largely due to exogenous shocks (e.g., COVID-19, Generative AI). However, TDA offers a different value proposition: structural diagnosis.
+
+We quantify the lead time between topological detection and volume-based integration. We define outcomes based on an observation horizon ending at $T_{\mathrm{end}}=2024$; bridges not integrated by then are treated as right-censored. Across $N_{\mathrm{lead}}=267$ bridges detected in 2010--2020, $N_{\mathrm{int}}=230$ integrated within the horizon (censored fraction: 13.9\%). Among integrated bridges, the median lead time was 2.0 years (IQR: 1.0--3.0). Among these integrated cases, 40.9\% integrated within 1 year and 86.5\% within 3 years after detection. These median lead times proved robust to varying integration thresholds ($\theta \in \{3, 5, 10\}$; see Table S1). As a recent example, TDA detected the structural gap between learning and copyright (Gen-AI era) in 2022, just prior to the surge in "AI and Law" research.
+
+\subsection{The Fate of Bridges: Integration or Decay}
+To operationalize this, we tracked the dissolution outcomes for the same set of bridges ($N_{\mathrm{fate}}=N_{\mathrm{lead}}=267$), restricting analysis to those dissolving by $\tau \le 2021$ to ensure a complete 3-year observation window. We labeled a dissolved bridge edge $(i,j)$ as \emph{integration} if its co-occurrence count exceeded the threshold within 3 years of dissolution ($\exists t \in [\tau+1, \tau+3]: \mathrm{coocCount}_t(i,j) \ge 5$), and as \emph{decay} otherwise.
+
+This test revealed two distinct outcomes: Integration (Scenario A), where the bridge dissolves because concepts become frequently co-occurring (filling the hole with density); and Decay (Scenario B), where weak links break and concepts drift apart. Of the dissolved bridges, 89.5\% followed Scenario A (one-sided binomial test, $p<10^{-6}$). This suggests that $H_1$ bridges are not stochastic artifacts, but robust precursors to disciplinary integration. They mark the entry phase where a new connection is structurally tentative but destined for the mainstream.
+
+\subsection{Case Studies: Integration vs. Decay}
+VR-Therapy (Integration): In 2013, "VR" (hardware) and "Therapy" (CBT) were disjoint. TDA detected a bridge ($e_{birth}=$ virtual\_exposure). By 2016, co-occurrence surged ($>10\times$), establishing the field of "VR Healthcare." By 2019, direct "VR-Therapy" papers spiked, filling the hole. The two clusters merged into a dense "Digital Health" community, deleting the $H_1$ loop. The bridge paper (2016) appeared exactly when the $H_1$ signal emerged, 2-3 years before the topic became a standard CHI track.
+
+Blockchain-HCI (Decay): In 2018, a bridge formed between "Blockchain" and "Participatory Design." However, the structural hole did not fill; the bridge dissolved by 2021 as the topics drifted apart. Our metric correctly classified this as decay, illustrating the method's capability to discriminate signal from noise.
+
+% =============================================================================
+% DISCUSSION
+% =============================================================================
+\section{Discussion}
+
+\subsection{From Prediction to Insight}
+We propose that the value of bibliometric tools lies not in oracle-like prediction, but in providing interpretable structural insights. Unlike co-occurrence counts, which merely flag the existence of a link, TDA reveals the structural reason: bridges sit at the boundary of a structural void, bridging distinct epistemic communities (e.g., AI and Trust). Our stability analysis suggests that high persistence ($\pi$) correlates with the robustness of a bridge. An increasing persistence score over time signals not just a fad, but the structural entrenchment of a new subfield. Our method objectively identifies historical turning points---such as the 2016 VR boom or the 2023 Gen-AI shift---purely from geometric changes in the semantic graph, without reliance on retrospective labeling. This provides an auditable metric for the evolutionary velocity of the field.
+
+\subsection{Limitations}
+Our work has several limitations. We use static Word2Vec embeddings, which may conflate polysemous terms (e.g., "AI" in 2010 vs 2023) or fail to capture semantic drift over time. While topology can sometimes disentangle polysemy~\cite{jakubowski2020topology}, future work should explore time-aware embeddings (e.g., temporal BERT, TWEC) to better handle semantic evolution. Our validation relies on a rolling backtest over 9 windows (2010--2018). While this provides substantial coverage, parameter sensitivity ($k=15$, persistence threshold $\pi \ge 0.05$, integration threshold $\theta = 5$) was assessed through sensitivity analysis, but automated parameter selection could further improve generalizability. Our closed-world validation is restricted to SIGCHI venues (CHI, UIST, CSCW, UbiComp). Bridges forming between HCI and external fields (e.g., Medical Journals, Mechanics, or core AI venues) may remain invisible to our method until they cross into our specific dataset. This potentially undercounts the true number of interdisciplinary bridges and limits generalizability to other fields. Computational complexity ($O(N^3)$ for full Rips complex) limits scalability beyond approximately 500 concepts. Our $k$-NN approximation ($k=15$) addresses this but may miss long-range topological features. The method requires domain expertise to interpret results: identifying meaningful bridges from noisy signals remains partially subjective.
+
+\subsection{Future Work}
+This method is applicable beyond HCI. In medicine, it could identify structural voids between diseases and drugs for drug repurposing. In patent analysis, it could locate R\&D white spaces for investment. We plan to release an open-source tool for generalized metascience.
+
+We acknowledge the ethical risk that predicting trends may induce self-fulfilling prophecies. If funding agencies allocate resources based on TDA scores, they might inadvertently homogenize science ("Performativity of Metrics"). Furthermore, accelerating convergence is not always desirable; premature integration can lead to low-quality derivative work. Thus, we position this tool strictly as a human-in-the-loop aid for researchers to reflect on the shape of their field, rather than as an automated policy maker.
+
+% =============================================================================
+% CONCLUSION
+% =============================================================================
+\section{Conclusion}
+We show that topological analysis reveals structural gaps in HCI research that elude frequency-based metrics. The central insight is that bridge pairs appear as $H_1$-boundaries 1--3 years before the corresponding research area becomes established. Validated on 26 years of HCI data, this finding reframes bibliometrics: rather than just forecasting growth, we can detect the structural contact zones where separate lines of inquiry are beginning to fuse.
+
+\section*{AI Tools Disclosure}
+Large Language Models (LLMs) were used to assist in the research planning and ideation phases of this work. However, all text, data analysis, and scientific conclusions presented in this manuscript were generated, verified, and finalized by the authors, who assume full responsibility for the content.
+
+\bibliographystyle{ACM-Reference-Format}
+\begin{thebibliography}{99}
+
+\bibitem{blei2003latent}
+David M Blei, Andrew Y Ng, and Michael I Jordan. 2003. Latent dirichlet allocation. \textit{Journal of Machine Learning Research} 3 (2003), 993--1022.
+
+\bibitem{burt1992structural}
+Ronald S Burt. 1992. \textit{Structural holes: The social structure of competition}. Harvard university press.
+
+\bibitem{chen2006citespace}
+Chaomei Chen. 2006. CiteSpace II: Detecting and visualizing emerging trends and transient patterns in scientific literature. \textit{Journal of the American Society for Information Science and Technology} 57, 3 (2006), 359--377.
+
+\bibitem{jakubowski2020topology}
+Jakub Jakubowski, Kamil Faber, and Wojciech Czarnecki. 2020. Topology of Word Embeddings: Singularities Reflect Polysemy. In \textit{Proc. EMNLP}.
+
+\bibitem{maria2014gudhi}
+Clément Maria, Jean-Daniel Boissonnat, Marc Glisse, and Mariette Yvinec. 2014. The GUDHI library: Simplicial complexes and persistent homology. In \textit{Proc. ICMS}.
+
+\bibitem{michel2017does}
+Paul Michel, Abhilasha Ravichander, and Shruti Rijhwani. 2017. Does the Geometry of Word Embeddings Help Document Classification? A Case Study on Sentiment Analysis. In \textit{Proc. RepL4NLP}.
+
+\bibitem{mikolov2013distributed}
+Tomas Mikolov, Ilya Sutskever, Kai Chen, Greg S Corrado, and Jeff Dean. 2013. Distributed representations of words and phrases and their compositionality. In \textit{Proc. NeurIPS}.
+
+\bibitem{van2010software}
+Nees Jan van Eck and Ludo Waltman. 2010. Software survey: VOSviewer, a computer program for bibliometric mapping. \textit{Scientometrics} 84, 2 (2010), 523--538.
+
+\bibitem{blondel2008louvain}
+Vincent D Blondel, Jean-Loup Guillaume, Renaud Lambiotte, and Etienne Lefebvre. 2008. Fast unfolding of communities in large networks. \textit{Journal of Statistical Mechanics: Theory and Experiment} 2008, 10 (2008), P10008.
+
+\bibitem{furukawa2015tracking}
+Tomoaki Furukawa, Nobuyuki Shirakawa, Keiichi Okada, and Shigeki Iwase. 2015. Tracking emerging technologies through chronological networks of technological terms. \textit{Technological Forecasting \& Social Change} 91 (2015), 18--30.
+
+\bibitem{honnibal2020spacy}
+Matthew Honnibal, Ines Montani, Sofie Van Landeghem, and Adriane Boyd. 2020. spaCy: Industrial-strength Natural Language Processing in Python. \url{https://doi.org/10.5281/zenodo.1212303}
+
+\bibitem{amores2016psychicvr}
+Judith Amores and Pattie Maes. 2016. PsychicVR: increasing mindfulness by using virtual reality and brain computer interfaces. In \textit{Proc. CHI EA}.
+
+\bibitem{coyle2011games}
+David Coyle, Gavin Doherty, and John Sharry. 2011. Computer games supporting cognitive behavioural therapy for children. In \textit{Proc. CHI}.
+
+\bibitem{hilliges2012holodesk}
+Otmar Hilliges, David Kim, Shahram Izadi, Malte Weiss, and Andrew Wilson. 2012. HoloDesk: direct 3d interactions with a situated see-through display. In \textit{Proc. CHI}.
+
+\bibitem{radovanovic2010hubs}
+Milos Radovanovic, Alexandros Nanopoulos, and Mirjana Ivanovic. 2010.
+\newblock Hubs in space: Popular nearest neighbors in high-dimensional data.
+\newblock \emph{Journal of Machine Learning Research}, 11(Sept):2487--2531.
+
+\end{thebibliography}
+
+\end{document}
+

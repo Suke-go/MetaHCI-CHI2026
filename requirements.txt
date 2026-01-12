@@ -1,0 +1,35 @@
+# Requirements for Topological Void Scouting (TDA) Implementation
+# Based on WISSpectrrum project requirements
+
+# Core dependencies
+requests>=2.31.0
+numpy>=1.24.0
+pyyaml>=6.0
+tqdm>=4.66.0
+
+# Embedding providers
+google-generativeai>=0.7.0
+
+# Optional: Sentence Transformers for local embeddings
+# sentence-transformers>=2.6.0
+
+# Optional: Vertex AI embeddings
+# google-cloud-aiplatform>=1.46.0
+
+# TDA libraries
+gudhi>=3.9.0  # For persistent homology computation
+# ripser>=0.6.4  # Alternative TDA library
+
+# Scientific computing
+scipy>=1.11.0  # For distance computations
+
+# Data handling
+# pandas>=2.0.0  # Optional, for data analysis
+
+# BibTeX parsing
+bibtexparser>=1.4.0
+
+
+
+
+
