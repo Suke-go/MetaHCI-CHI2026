@@ -34,3 +34,4 @@ if 'aggregated' in data:
             perm = method_data['permutation_test_vs_h1']
             print(f"{method_name:25s} p={perm['p_value']:.4f}, diff={perm['observed_diff']:.2f}%")
 
+

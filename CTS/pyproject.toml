@@ -22,6 +22,8 @@ dependencies = [
     "numpy>=1.24,<2.0",
     "scipy>=1.10",
     "pandas>=2.0",
+    # Graph utilities (teaser/network figures)
+    "networkx>=3.0",
     # BibTeX Processing
     "bibtexparser>=2.0.0b2",
     # Utilities
@@ -43,6 +45,10 @@ notebooks = [
     "matplotlib",
     "seaborn",
     "plotly",
+    # Optional (better community detection for teaser panels)
+    "python-louvain",
+    # UMAP concept-map visualization
+    "umap-learn",
 ]
 
 [build-system]

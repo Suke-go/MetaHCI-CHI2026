@@ -415,7 +415,7 @@ $$
 #### 定義3：H1ホモロジー群
 
 $$
-H_1 = \ker(\partial_1) / \text{im}(\partial_2) = \frac{\text{サイクル（閉路）}}{\text{境界}}
+H_1 = \ker(\partial_1) \backslash \text{im}(\partial_2) = \frac{\text{サイクル（閉路）}}{\text{境界}}
 $$
 
 - $\ker(\partial_1)$：**サイクル**（閉じた辺の列、例：$A \to B \to C \to A$）
@@ -662,7 +662,7 @@ Bootstrap安定度 ≥ 0.20
 > 📝 **補足**：「（例示）」は実際の要旨パターンを模した例。実運用では、各エッジに対し要旨から自動抽出した共起文を提示する。
 
 **📊 Figure: 2024年エッジ分類（Emergent/Growing/Stable/Declining）**
-![2024 Deep Dive](results/poster_figures/fig_2024_deep_dive.png)
+![2024 Deep Dive](../results/poster_figures/fig_2024_deep_dive.png)
 *新興・成長中・基盤・衰退の4カテゴリに分類*
 
 ---
@@ -838,11 +838,11 @@ Bootstrap安定度 ≥ 0.20
 ```
 
 **📊 Figure: 時代の移り変わり**
-![Era Transitions](results/poster_figures/fig_era_transitions.png)
+![Era Transitions](../results/poster_figures/fig_era_transitions.png)
 *5つの時代: Desktop → Mobile → Social → Immersive → AI*
 
 **📊 Figure: 主要エッジの安定度推移（2010-2024）**
-![Edge Trends](results/poster_figures/fig_edge_trends.png)
+![Edge Trends](../results/poster_figures/fig_edge_trends.png)
 *ai-trust↑ game-learning↓ llm-creativity急成長*
 
 ---
@@ -944,7 +944,7 @@ Bootstrap安定度 ≥ 0.20
 ```
 
 **📊 Figure: ChatGPTの急成長**
-![ChatGPT Emergence](results/poster_figures/fig_chatgpt_emergence.png)
+![ChatGPT Emergence](../results/poster_figures/fig_chatgpt_emergence.png)
 *2022年Q4以降、ChatGPT/LLM関連論文数と安定度が急上昇*
 
 ---

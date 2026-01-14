@@ -83,9 +83,9 @@ Persistent $H_1$ features provide an auditable early signal of structural opport
 
 \begin{teaserfigure}
   \centering
-  \includegraphics[width=0.85\textwidth]{figures/teaser.png}
-  \Description{A conceptual diagram illustrating Topological Data Analysis (TDA) versus Graph-based methods. On the left, 'Graph Density' shows clusters and direct links. On the right, 'Topological Void' highlights a circular chain of nodes (an H1 hole) separating two communities. A specific link labeled 'Bridge Edge' spans the gap between the two clusters, identified as a structural opportunity.}
-  \caption{Conceptual Overview: While graph-based methods focus on density (clusters) or direct links (traffic), topological analysis identifies the \textit{structural void} ($H_1$ hole) between approaching communities. A "Topological Bridge Edge" is the critical link that spans this gap at the separation scale $\epsilon_{sep}$, detecting the \textit{structural potential} for synthesis 1--3 years before direct integration (triangle filling) occurs.}
+  \includegraphics[width=0.95\textwidth]{../figures/teaser.pdf}
+  \Description{Teaser figure (A–F) explaining Topological Bridges. (A) Baselines favor near-closure with many shared neighbors. (B) Our target: low-evidence cross-community non-edges (c≤t=0, CN=0). (C) A persistent H1 hole indicates a structural void. (D) Bridge extraction highlights cross-community edges on a representative cycle. (E) Output card shows a bridge pair with an explanation path (intermediate concepts). (F) Temporal realization shows detection before the integration threshold is crossed.}
+  \caption{Topological Bridges as early, auditable signals of cross-domain integration. The method targets low-evidence cross-community pairs and explains predictions via representative cycles (intermediate concepts).}
   \label{fig:teaser}
 \end{teaserfigure}
 
@@ -133,6 +133,15 @@ Our work is conceptually related to Burt's theory of structural holes~\cite{burt
 % METHODOLOGY
 % =============================================================================
 \section{Methodology}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../figures/method_output.pdf}
+  \Description{Pipeline diagram showing the end-to-end method from corpus and concepts to embeddings, kNN graph and flag complex, persistent homology (H1), domain detection (Louvain), and bridge extraction, culminating in an auditable output card.}
+  \caption{Method \& Output. We output bridge pairs plus auditable explanations (representative-cycle intermediates and evidence-at-detection).}
+  \label{fig:method-output}
+  \vspace{-0.3cm}
+\end{figure}
 
 \subsection{Data Pipeline}
 We collected data from CHI, UIST, CSCW, and UbiComp proceedings (1999--2024), comprising approximately 30,000 papers. We extracted concepts from titles and abstracts using noun phrase parsing with spaCy~\cite{honnibal2020spacy}. We filtered stopwords and rare concepts (appearing in fewer than 5 papers cumulatively) to focus on the structural integration of established sub-communities rather than the first lexical coinage of unstable neologisms.
@@ -188,6 +197,14 @@ The representative cycle is reconstructed by combining the birth edge $e_b$ with
 % EVALUATION STUDY DESIGN
 % =============================================================================
 \section{Evaluation Study Design}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../figures/eval_design.pdf}
+  \Description{Evaluation design figure with (A) rolling backtest timeline and (B) candidate set funnel narrowing to cross-community, c≤t=0, and hard CN=0 pairs.}
+  \caption{Evaluation design. Rolling backtests (train ≤t, test in (t,t+H]) and strict candidate funnels clarify the task difference: near-closure vs low-evidence.}
+  \label{fig:eval-design}
+  \vspace{-0.3cm}
+\end{figure}
 We designed a comparative rolling backtest over 9 windows (start years: 2010--2018) within our broader 2010--2024 analysis period. Each window has a 6-year observation horizon, providing sufficient follow-up time to assess integration outcomes.
 
 We compare against five baseline methods on the same $k$-NN graph ($k=15$). Semantic Similarity $\times$ Under-cooccurrence scores edges as $\cos(i,j) \times (1/(1+\mathrm{cooc}_t(i,j)))$, prioritizing similar but not yet co-occurring pairs. Triangle Deficit measures edge embeddedness using common neighbors, Jaccard coefficient, and edge clustering coefficient to identify bridge-like edges. Link Prediction (Adamic-Adar and Resource Allocation combined) predicts missing links likely to form. Louvain Cross-Community Edges are ranked by cosine similarity. Edge Betweenness Centrality identifies high-centrality bridges. We employ a weight-shuffling null model: fixing the graph topology (nodes and edges), we randomly permute weights 100 times. This preserves the degree sequence and connectivity while destroying the specific semantic geometry.
@@ -204,6 +221,22 @@ To ensure comparability, each method ranks all candidate edges by its relevance 
 % RESULTS
 % =============================================================================
 \section{Results}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../figures/precision_at_50.pdf}
+  \Description{Bar chart summarizing Precision@50 for full candidates and a hard subset (CN=0), based on summary values.}
+  \caption{Precision@50 summary (visualization of the main baseline comparison table) with a hard-subset view to emphasize low-evidence conditions.}
+  \label{fig:precision}
+  \vspace{-0.3cm}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.70\textwidth]{../figures/leadtime_km.pdf}
+  \Description{Lead-time Kaplan–Meier plot showing survival (not yet integrated) versus years from detection for multiple methods.}
+  \caption{Lead time distributions (Kaplan–Meier). Topological bridges often integrate within 1--3 years of detection (median 2 years).}
+  \label{fig:km-leadtime}
+\end{figure}
 
 \subsection{Validity and Robustness}
 To validate that our operational bridges capture meaningful interdisciplinary gaps, we cross-referenced concepts with the ACM Computing Classification System (CCS). We assigned each concept the most frequent primary CCS code of papers containing it in the full corpus (used strictly for post-hoc validation). Of the top-50 $H_1$-boundary pairs, 78\% connect concepts from different high-level CCS categories, compared to 23\% for high-frequency pairs (baseline rate across all concept pairs: 35\%). This indicates that $H_1$ bridges align with external definitions of interdisciplinarity (2.2$\times$ baseline rate, binomial test $p<0.001$). Determining $k$ for graph construction involves a trade-off; however, we found that these validity rates are stable across $k \in \{10, 15, 20\}$, suggesting the topological signal is robust to specific sparsification choices.
@@ -329,4 +362,5 @@ Milos Radovanovic, Alexandros Nanopoulos, and Mirjana Ivanovic. 2010.
 \end{thebibliography}
 
 \end{document}
+
 

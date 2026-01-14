@@ -1,0 +1,22 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Local paper build outputs
+paper/build/
+
+# Regenerable caches (large)
+cache/
+
+# Scratch / conflict-resolution artifacts
+paper/_drafts/
+

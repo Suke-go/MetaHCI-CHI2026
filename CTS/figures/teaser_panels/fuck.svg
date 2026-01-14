@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640">
+  <rect width="100%" height="100%" fill="#F7F6F3"/>
+
+  <defs>
+    <style>
+      .panel-box { fill: none; stroke: #D8D8D8; stroke-width: 2; rx: 20; }
+      .panel-label { font-family: Arial, sans-serif; font-size: 28px; font-weight: bold; fill: #404040; }
+      .domainA-hull { fill: #2F6F7E; opacity: 0.15; stroke: none; }
+      .domainB-hull { fill: #C59A4A; opacity: 0.15; stroke: none; }
+      .nodeA { fill: #2F6F7E; stroke: #1F4D57; stroke-width: 2.5; }
+      .nodeB { fill: #C59A4A; stroke: #7A5B23; stroke-width: 2.5; }
+      .edge-knn { stroke: #B8C0CC; stroke-width: 1.2; opacity: 0.8; }
+      .node-label { font-family: Arial, sans-serif; font-size: 18px; fill: #FFFFFF; text-anchor: middle; dominant-baseline: central; }
+      .cycle-path { fill: none; stroke: #2B2B2B; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+      .void-outline { fill: none; stroke: #2B2B2B; stroke-width: 3; stroke-dasharray: 10,8; }
+      .void-text { font-family: Arial, sans-serif; font-size: 20px; fill: #2B2B2B; text-anchor: middle; }
+      .bridge-arrow { fill: none; stroke: #B23A48; stroke-width: 6; marker-end: url(#arrowhead-bridge); }
+      .birth-arrow { fill: none; stroke: #6E5AA8; stroke-width: 4; stroke-dasharray: 8,6; marker-end: url(#arrowhead-birth); }
+      .edge-label { font-family: Arial, sans-serif; font-size: 22px; }
+      .glyph-line { stroke: #2B2B2B; stroke-width: 3; stroke-linecap: round; }
+      .chain-arrow { fill: none; stroke: #404040; stroke-width: 2; marker-end: url(#arrowhead-chain); }
+      .chain-dot { fill: #404040; }
+    </style>
+    <marker id="arrowhead-bridge" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 L2,4 Z" fill="#B23A48"/>
+    </marker>
+    <marker id="arrowhead-birth" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 L2,4 Z" fill="#6E5AA8"/>
+    </marker>
+    <marker id="arrowhead-chain" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#404040"/>
+    </marker>
+  </defs>
+
+  <g transform="translate(20, 20)">
+    <rect class="panel-box" width="570" height="290"/>
+    <text x="30" y="45" class="panel-label">A</text>
+    <g transform="translate(285, 145)">
+      <path class="domainA-hull" d="M -180,-60 C -220,-10 -200,80 -150,110 C -80,130 -20,90 20,60 C 60,20 40,-40 -20,-80 C -80,-110 -140,-90 -180,-60 Z"/>
+      <path class="domainB-hull" d="M 180,60 C 220,10 200,-80 150,-110 C 80,-130 20,-90 -20,-60 C -60,-20 -40,40 20,80 C 80,110 140,90 180,60 Z"/>
+      <g class="edge-knn">
+        <line x1="-140" y1="-50" x2="-80" y2="-20"/><line x1="-80" y1="-20" x2="-40" y2="30"/><line x1="-120" y1="40" x2="-40" y2="30"/>
+        <line x1="140" y1="50" x2="80" y2="20"/><line x1="80" y1="20" x2="40" y2="-30"/><line x1="120" y1="-40" x2="40" y2="-30"/>
+        <line x1="-40" y1="30" x2="40" y2="-30"/><line x1="-40" y1="30" x2="10" y2="10"/><line x1="40" y1="-30" x2="-10" y2="-10"/>
+        <line x1="-40" y1="30" x2="0" y2="50"/><line x1="40" y1="-30" x2="0" y2="-50"/><line x1="-40" y1="30" x2="80" y2="20"/>
+      </g>
+      <circle class="nodeA" cx="-140" cy="-50" r="12"/><circle class="nodeA" cx="-160" cy="20" r="12"/><circle class="nodeA" cx="-120" cy="80" r="12"/>
+      <circle class="nodeA" cx="-80" cy="-80" r="12"/><circle class="nodeA" cx="-80" cy="-20" r="12"/><circle class="nodeA" cx="-60" cy="60" r="12"/>
+      <rect class="nodeB" x="128" y="38" width="24" height="24"/><rect class="nodeB" x="148" y="-32" width="24" height="24"/><rect class="nodeB" x="108" y="-92" width="24" height="24"/>
+      <rect class="nodeB" x="68" y="68" width="24" height="24"/><rect class="nodeB" x="68" y="8" width="24" height="24"/><rect class="nodeB" x="48" y="-72" width="24" height="24"/>
+      <circle class="nodeA" cx="-40" cy="30" r="16"/><text x="-40" y="30" class="node-label">u</text>
+      <rect class="nodeB" x="28" y="-42" width="32" height="32"/><text x="44" y="-26" class="node-label">v</text>
+    </g>
+  </g>
+
+  <g transform="translate(610, 20)">
+    <rect class="panel-box" width="570" height="290"/>
+    <text x="30" y="45" class="panel-label">B</text>
+    <g transform="translate(285, 145)">
+      <path class="domainA-hull" d="M -60,-80 C -100,-120 -180,-100 -210,-40 C -230,20 -180,100 -120,120 C -60,130 -10,90 10,40 C 20,-10 -10,-60 -60,-80 Z"/>
+      <path class="domainB-hull" d="M 60,80 C 100,120 180,100 210,40 C 230,-20 180,-100 120,-120 C 60,-130 10,-90 -10,-40 C -20,10 10,60 60,80 Z"/>
+      <g class="edge-knn">
+        <line x1="-160" y1="-50" x2="-100" y2="-20"/><line x1="-100" y1="-20" x2="-60" y2="30"/><line x1="-140" y1="40" x2="-60" y2="30"/>
+        <line x1="160" y1="50" x2="100" y2="20"/><line x1="100" y1="20" x2="60" y2="-30"/><line x1="140" y1="-40" x2="60" y2="-30"/>
+        <line x1="-60" y1="30" x2="20" y2="10" opacity="0.4"/><line x1="-40" y1="-40" x2="60" y2="-30" opacity="0.4"/>
+      </g>
+      <circle class="nodeA" cx="-160" cy="-50" r="12"/><circle class="nodeA" cx="-180" cy="20" r="12"/><circle class="nodeA" cx="-140" cy="80" r="12"/>
+      <circle class="nodeA" cx="-100" cy="-80" r="12"/><circle class="nodeA" cx="-100" cy="-20" r="12"/><circle class="nodeA" cx="-80" cy="60" r="12"/>
+      <rect class="nodeB" x="148" y="38" width="24" height="24"/><rect class="nodeB" x="168" y="-32" width="24" height="24"/><rect class="nodeB" x="128" y="-92" width="24" height="24"/>
+      <rect class="nodeB" x="88" y="68" width="24" height="24"/><rect class="nodeB" x="88" y="8" width="24" height="24"/><rect class="nodeB" x="68" y="-72" width="24" height="24"/>
+      <circle class="nodeA" cx="-60" cy="30" r="16"/><text x="-60" y="30" class="node-label">u</text>
+      <rect class="nodeB" x="48" y="-42" width="32" height="32"/><text x="64" y="-26" class="node-label">v</text>
+    </g>
+  </g>
+
+  <g transform="translate(20, 330)">
+    <rect class="panel-box" width="570" height="290"/>
+    <text x="30" y="45" class="panel-label">C</text>
+    <g transform="translate(285, 145)">
+      <path class="domainA-hull" d="M -60,-80 C -100,-120 -180,-100 -210,-40 C -230,20 -180,100 -120,120 C -60,130 -10,90 10,40 C 20,-10 -10,-60 -60,-80 Z"/>
+      <path class="domainB-hull" d="M 60,80 C 100,120 180,100 210,40 C 230,-20 180,-100 120,-120 C 60,-130 10,-90 -10,-40 C -20,10 10,60 60,80 Z"/>
+      <g class="edge-knn" opacity="0.5">
+        <line x1="-160" y1="-50" x2="-100" y2="-20"/><line x1="-100" y1="-20" x2="-60" y2="30"/><line x1="160" y1="50" x2="100" y2="20"/><line x1="100" y1="20" x2="60" y2="-30"/>
+      </g>
+      <circle class="nodeA" cx="-160" cy="-50" r="12"/><circle class="nodeA" cx="-180" cy="20" r="12"/><circle class="nodeA" cx="-140" cy="80" r="12"/><circle class="nodeA" cx="-100" cy="-80" r="12"/><circle class="nodeA" cx="-100" cy="-20" r="12"/><circle class="nodeA" cx="-80" cy="60" r="12"/><circle class="nodeA" cx="-60" cy="30" r="12"/>
+      <rect class="nodeB" x="148" y="38" width="24" height="24"/><rect class="nodeB" x="168" y="-32" width="24" height="24"/><rect class="nodeB" x="128" y="-92" width="24" height="24"/><rect class="nodeB" x="88" y="68" width="24" height="24"/><rect class="nodeB" x="88" y="8" width="24" height="24"/><rect class="nodeB" x="68" y="-72" width="24" height="24"/><rect class="nodeB" x="48" y="-42" width="24" height="24"/>
+      
+      <path class="cycle-path" d="M -60,30 Q -10,80 60,60 Q 110,30 90,-20 Q 60,-70 -10,-50 Q -70,-30 -60,30 Z"/>
+      
+      <ellipse class="void-outline" cx="0" cy="5" rx="80" ry="40"/>
+      <text x="0" y="5" class="void-text">structural<tspan x="0" dy="24">void</tspan></text>
+
+      <g transform="translate(220, 100)">
+        <line class="glyph-line" x1="0" y1="0" x2="30" y2="0"/>
+        <line class="glyph-line" x1="0" y1="8" x2="40" y2="8" stroke-width="4"/>
+        <line class="glyph-line" x1="0" y1="16" x2="30" y2="16"/>
+      </g>
+    </g>
+  </g>
+
+  <g transform="translate(610, 330)">
+    <rect class="panel-box" width="570" height="290"/>
+    <text x="30" y="45" class="panel-label">D</text>
+    <g transform="translate(285, 145)">
+      <path class="domainA-hull" d="M -60,-80 C -100,-120 -180,-100 -210,-40 C -230,20 -180,100 -120,120 C -60,130 -10,90 10,40 C 20,-10 -10,-60 -60,-80 Z"/>
+      <path class="domainB-hull" d="M 60,80 C 100,120 180,100 210,40 C 230,-20 180,-100 120,-120 C 60,-130 10,-90 -10,-40 C -20,10 10,60 60,80 Z"/>
+      <g class="edge-knn" opacity="0.3">
+        <line x1="-100" y1="-20" x2="-60" y2="30"/><line x1="100" y1="20" x2="60" y2="-30"/>
+      </g>
+      <circle class="nodeA" cx="-160" cy="-50" r="12"/><circle class="nodeA" cx="-180" cy="20" r="12"/><circle class="nodeA" cx="-140" cy="80" r="12"/><circle class="nodeA" cx="-100" cy="-80" r="12"/><circle class="nodeA" cx="-100" cy="-20" r="12"/><circle class="nodeA" cx="-80" cy="60" r="12"/><circle class="nodeA" cx="-60" cy="30" r="12"/>
+      <rect class="nodeB" x="148" y="38" width="24" height="24"/><rect class="nodeB" x="168" y="-32" width="24" height="24"/><rect class="nodeB" x="128" y="-92" width="24" height="24"/><rect class="nodeB" x="88" y="68" width="24" height="24"/><rect class="nodeB" x="88" y="8" width="24" height="24"/><rect class="nodeB" x="68" y="-72" width="24" height="24"/><rect class="nodeB" x="48" y="-42" width="24" height="24"/>
+      <path class="cycle-path" d="M -60,30 Q -10,80 60,60 Q 110,30 90,-20 Q 60,-70 -10,-50 Q -70,-30 -60,30 Z" opacity="0.5"/>
+      <ellipse class="void-outline" cx="0" cy="5" rx="80" ry="40" opacity="0.7"/>
+
+      <path class="bridge-arrow" d="M -60,30 Q 0,80 60,60"/>
+      <text x="0" y="95" class="edge-label" fill="#B23A48" text-anchor="middle">bridge edge</text>
+
+      <path class="birth-arrow" d="M -60,-40 Q -20,-60 40,-45"/>
+      <text x="-10" y="-70" class="edge-label" fill="#6E5AA8" text-anchor="middle">birth edge</text>
+
+      <g transform="translate(-100, 120)">
+        <circle class="chain-dot" cx="0" cy="0" r="4"/><line class="chain-arrow" x1="5" y1="0" x2="35" y2="0"/>
+        <circle class="chain-dot" cx="40" cy="0" r="4"/><line class="chain-arrow" x1="45" y1="0" x2="75" y2="0"/>
+        <circle class="chain-dot" cx="80" cy="0" r="4"/><line class="chain-arrow" x1="85" y1="0" x2="115" y2="0"/>
+        <circle class="chain-dot" cx="120" cy="0" r="4"/><line class="chain-arrow" x1="125" y1="0" x2="155" y2="0"/>
+        <circle class="chain-dot" cx="160" cy="0" r="4"/>
+      </g>
+    </g>
+  </g>
+</svg>

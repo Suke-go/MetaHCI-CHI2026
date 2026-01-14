@@ -168,10 +168,16 @@ def run_null_validation(year=2020, n_words=200, n_nulls=100):
     null_mean = np.mean(null_stats)
     null_std = np.std(null_stats)
     
-    # Empirical P-value (One-sided: is Obs > Null?)
-    # Count how many nulls are >= obs
-    count_greater = sum(1 for x in null_stats if x >= t_obs)
-    p_value = (1 + count_greater) / (1 + n_nulls)
+    # Empirical P-values.
+    #
+    # In this paper's framing we expect the observed graph to have *lower* total persistence
+    # than the degree-preserving nulls (nulls produce many spurious long-lived holes).
+    # Therefore the primary one-sided p-value is P(null <= obs).
+    count_less_equal = sum(1 for x in null_stats if x <= t_obs)
+    p_value_lower = (1 + count_less_equal) / (1 + n_nulls)  # P(null <= obs)
+    # Also report the opposite tail for completeness.
+    count_greater_equal = sum(1 for x in null_stats if x >= t_obs)
+    p_value_upper = (1 + count_greater_equal) / (1 + n_nulls)  # P(null >= obs)
     
     print("\n" + "="*50)
     print("RESULTS: Degree-Preserving Null Model")
@@ -179,7 +185,8 @@ def run_null_validation(year=2020, n_words=200, n_nulls=100):
     print(f"Observed Total Persistence: {t_obs:.4f}")
     print(f"Null Mean:                  {null_mean:.4f}")
     print(f"Null Std:                   {null_std:.4f}")
-    print(f"Empirical P-value:          {p_value:.4f}")
+    print(f"Empirical P-value (lower):  {p_value_lower:.4f}   [P(null <= obs)]")
+    print(f"Empirical P-value (upper):  {p_value_upper:.4f}   [P(null >= obs)]")
     
     results = {
         'year': year,
@@ -187,7 +194,10 @@ def run_null_validation(year=2020, n_words=200, n_nulls=100):
         'observed_tp': t_obs,
         'null_mean': null_mean,
         'null_std': null_std,
-        'p_value': p_value,
+        # Primary (paper): observed is smaller than null
+        'p_value_lower': p_value_lower,
+        # Secondary (opposite tail)
+        'p_value_upper': p_value_upper,
         'null_values': null_stats
     }
     

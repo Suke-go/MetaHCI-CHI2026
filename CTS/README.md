@@ -19,6 +19,8 @@
 CTS/
 ├── pyproject.toml          # Project dependencies (uv)
 ├── README.md
+├── paper/                  # CHI manuscripts / poster / review notes
+├── figures/                # Paper-ready figures (tracked)
 ├── config/
 │   └── venues.yaml         # OpenAlex Venue IDs
 ├── src/
@@ -27,6 +29,7 @@ CTS/
 │   ├── phase2_embeddings/  # TWEC implementation
 │   ├── phase3_topology/    # TDA & variable generation
 │   └── phase4_causal/      # J-PCMCI+ & backtest
+├── cache/                  # Regenerable caches (ignored)
 ├── data/
 │   ├── raw/                # OpenAlex JSON
 │   ├── corpus/             # Normalized text
@@ -38,6 +41,7 @@ CTS/
 │   ├── topology/           # Persistence landscapes
 │   ├── causal/             # Causal graphs
 │   └── backtest/           # Validation results
+├── scripts/                # One-off analysis / figure generation
 └── notebooks/              # Analysis notebooks
 ```
 
@@ -70,6 +74,17 @@ python -m src.phase3_topology.compute_features
 # Phase 4: Causal Inference
 python -m src.phase4_causal.run_jpcmci
 ```
+
+## Teaser figure (CHI EA)
+
+`TDA/CTS/paper/chi_ea.tex` のteaserは、`TDA/CTS/figures/teaser_panels/teaser_{A..F}.png` をタイル配置しています。
+以下で **6枚のPNGパネル (A–F)** を再生成できます：
+
+```bash
+python TDA/CTS/scripts/generate_teaser_panels.py --out TDA/CTS/figures/teaser_panels
+```
+
+このスクリプトは既存の成果物を利用します（`results/tda_baseline_comparison.json`, `models/slices/*.model`, `data/corpus/*.txt`）。
 
 ## Key Parameters
 

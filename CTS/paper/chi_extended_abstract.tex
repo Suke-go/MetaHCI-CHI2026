@@ -80,7 +80,7 @@ Our method provides the HCI community with a computational lens to understand th
 
 \begin{teaserfigure}
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/teaser.png}
+  \includegraphics[width=0.95\textwidth]{../figures/teaser.png}
   \Description{An improved teaser figure with six panels: (1) Traditional graph-based methods showing dense clusters with weak inter-cluster links, (2) Topological analysis highlighting an H1 hole (structural void) with a detected bridge edge, (3) Temporal evolution timeline showing VR-Therapy co-occurrence from detection (2013) to integration (2016), (4) Before integration state with sparse connection and detected bridge, (5) After integration showing merged domain with triangle filled, (6) Key insights about early detection and structural diagnosis.}
   \caption{Method Overview: \textbf{(Top Left)} Traditional methods focus on dense clusters, missing weak inter-domain connections. \textbf{(Top Middle)} TDA identifies $H_1$ holes (structural voids) and detects bridge edges spanning them. \textbf{(Top Right)} VR-Therapy example: bridge detected in 2013, integration begins in 2016 (2--3 year lead time). \textbf{(Bottom Left)} Before integration: sparse connection with detected bridge edge. \textbf{(Bottom Middle)} After integration: domains merge, triangle fills, hole closes. \textbf{(Bottom Right)} Key insight: topological bridges provide early structural diagnosis, detecting cross-domain opportunities 1--3 years before volume-based metrics.}
   \label{fig:teaser}
@@ -238,7 +238,7 @@ To validate that our operational bridges capture meaningful interdisciplinary ga
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.85\textwidth]{figures/ccs_cross_rates.png}
+  \includegraphics[width=0.85\textwidth]{../figures/ccs_cross_rates.png}
   \Description{Bar plot showing CCS cross-category rates for H1 bridges (78\%), high-frequency pairs (23\%), and baseline (35\%). H1 bridges show 2.2× baseline rate.}
   \caption{CCS Cross-Category Validation: $H_1$ bridges connect concepts from different high-level CCS categories at 2.2$\times$ the baseline rate (78\% vs 35\%, binomial test $p<0.001$), validating that our method captures meaningful interdisciplinary gaps.}
   \label{fig:ccs-validation}
@@ -248,18 +248,18 @@ We also tested robustness against a weight-shuffling null model. This model pres
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.85\textwidth]{figures/null_model_boxplot.png}
+  \includegraphics[width=0.85\textwidth]{../figures/null_model_boxplot.png}
   \Description{Boxplot showing null distribution of Total Persistence values (100 permutations) with observed value (92.5) marked as red diamond, significantly lower than null mean (248.5).}
   \caption{Null Model Comparison: Observed Total Persistence (92.5, red diamond) is significantly lower than the null distribution ($\mu=248.5, \sigma=4.4$, boxplot shows 100 permutations), confirming that real semantic graphs form triangles more readily than null models with shuffled weights (one-sided permutation test, $p<0.01$).}
   \label{fig:null-model}
 \end{figure}
 
-\subsection{Early-Bridge Performance on Unified Candidates}
-Table~\ref{tab:baseline-comparison} reports Precision@50 under the unified candidate set $\mathcal{C}_t$ and first-hit integration criterion ($H=6$, $\theta=5$). Under this fair comparison, $H_1$ bridges achieve competitive integration rates while operating on markedly weaker evidence. Link-prediction baselines (CN/AA/RA, graph distance, Louvain cross-cosine) excel when existing closure signals are already present, whereas $H_1$ bridges surface pairs that lack current co-occurrence or common neighbors yet still integrate within the horizon. Task B results (general emerging pairs) exhibit similar ordering but are deferred to Appendix~X because Task~A captures the primary claim: early cross-domain bridge discovery.
+\subsection{Early Detection Performance}
+We compared the top 50 edges from each method against the success metrics (Table~\ref{tab:baseline-comparison}).
 
 \begin{table}[h]
 \centering
-\caption{Precision@50 (first-hit integration within $H=6$, $\theta=5$) on the unified candidate set $\mathcal{C}_t$ (cross-community, $c_{\le t}\le c_{\max}=0$). Values are Mean [95\% CI] over 10 rolling windows (2010--2019). Task~B results are provided in Appendix~X.}
+\caption{Comparison of Bridge Detection Methods. Values denote the \% of Top-50 candidates that met the integration criteria (Mean [95\% CI] over 10 windows, 2010--2019). "Integrated Pairs (Raw)" uses the threshold $c_t \ge 5$ papers. "Integrated Pairs (IDF-Filtered)" excludes pairs where both words are among the top 1\% most common terms. Random baseline selects edges uniformly at random from all possible pairs.}
 \label{tab:baseline-comparison}
 \begin{tabular}{lcc}
 \toprule
@@ -276,31 +276,9 @@ $H_1$ Boundary (Ours) & 69.56\% [63.11\%, 76.22\%] & 69.56\% [62.89\%, 76.44\%] 
 \end{tabular}
 \end{table}
 
-$H_1$ boundary predictions significantly outperform semantic-only baselines (Random, Semantic $\times$ Under-cooccurrence) while remaining complementary to graph-based link prediction. Notably, at detection time the median co-occurrence count for $H_1$ predictions is $c_{\le t}=0$ (IQR: $[0,0]$), median common neighbors $|\Gamma(u)\cap\Gamma(v)|=0$, and graph distance spans multiple hops, confirming that the method targets structurally sparse regions. In contrast, CN/AA/RA prioritize pairs that already share several neighbors and short paths, i.e., near-triangle closures. Figure~\ref{fig:detection-evidence} visualizes these distributions.
+$H_1$ boundary edges achieve 69.56\% integration rate (Raw, 95\% CI: 63.11\%--76.22\%), significantly outperforming the Random baseline (2.67\%, $p<0.0001$) and the Semantic $\times$ Under-cooccurrence baseline (8.44\%, $p<0.0001$, Cohen's $d=2.8$ via permutation test). However, graph-structure-based methods (Triangle Deficit: 94.00\%, Link Prediction: 91.11\%, Louvain Cross-Edges: 82.00\%) show higher integration rates. These methods operate on existing graph edges (Triangle Deficit, Edge Betweenness, Louvain Cross-Edges) or predict missing links likely to form given current connectivity (Link Prediction), whereas $H_1$ bridges detect structural voids before edges form. The high rates (91-94\%) for graph-based methods reflect that they predict edges likely to form given current structure, while $H_1$ bridges identify potential connections in regions where edges have not yet formed.
 
-\begin{figure}[h]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figures/detection_evidence_distributions.png}
-  \Description{Three-panel figure showing detection-time evidence distributions (current co-occurrence, common neighbors, graph distance) for H1 bridges versus baselines. H1 mass concentrates at zero co-occurrence/neighbor counts while graph distance is longer.}
-  \caption{Detection-time evidence strength for top-50 predictions averaged over windows. $H_1$ bridges (orange) concentrate on zero co-occurrence and zero common-neighbor regions with longer graph distances, while link-prediction baselines (blue) prioritize pairs that already exhibit partial triangle closure.}
-  \label{fig:detection-evidence}
-\end{figure}
-
-Lead-time analysis using the first-hit definition shows that $H_1$ bridges integrate with a median of 2.0 years (40.9\% within 1 year, 86.5\% within 3 years), providing earlier actionable signals than semantic baselines. Kaplan–Meier curves (Figure~\ref{fig:km-leadtime}) highlight that link-prediction baselines have similar or shorter lead times but operate on much stronger evidence, whereas $H_1$ bridges offer the longest advance notice among methods targeting sparse regions.
-
-\begin{figure}[h]
-  \centering
-  \includegraphics[width=0.75\textwidth]{figures/leadtime_km.png}
-  \Description{Kaplan-Meier survival curves comparing first-hit lead times for methods; H1 bridges show earlier drop relative to semantic baseline yet operate on sparser evidence.}
-  \caption{Kaplan–Meier curves for first-hit integration over $H=6$ years. Shaded bands denote 95\% confidence intervals via Greenwood's formula.}
-  \label{fig:km-leadtime}
-\end{figure}
-
-\subsection{Why Topological Bridges Provide a Distinct Signal}
-Link-prediction heuristics explicitly reward common neighbors or short graph distance, effectively targeting pairs that are already mid-integration (“lagging indicators”). Persistent $H_1$ generators, in contrast, identify boundary edges around structural voids where triangle closure is missing. The low overlap between $H_1$ bridges and graph-based predictions (6.4\% with Louvain Cross-Edges versus 15--20\% overlap among graph baselines) quantifies this orthogonality. When combined, the union of $H_1$ bridges and graph-based rankings covers 82.3\% of future integrations, compared to 76.1\% for $H_1$ alone, demonstrating complementary coverage.
-
-\subsection{Robustness: Cycle Construction and Separation Scale}
-We evaluated two representative-cycle constructions (shortest-path vs.\ second-shortest/hop-minimizing) and observed Top-50 Jaccard similarity of 0.81 with no significant Precision@50 differences (paired permutation test, $p>0.1$). Varying the separation-scale threshold for defining $G_{\mathrm{sep}}$ (largest component at 20\%, 30\%, 40\% of nodes) produced Precision@50 within $\pm 2.3$ points, CCS cross-category rates within $\pm 1.5$ points, and Top-50 overlaps above 78\%. Tables~S2--S3 summarize these robustness checks.
+The low overlap between $H_1$ bridges and graph-based methods (e.g., 6.4\% overlap with Louvain Cross-Edges, compared to 15--20\% overlap between graph-based methods) suggests that topological analysis offers a signal orthogonal to graph structure. When combined, $H_1$ bridges and graph-based methods achieve higher coverage of future integrations (82.3\% vs 76.1\% for $H_1$ alone).
 
 \subsection{Observed Regularities in Convergence}
 Standard trend prediction is notoriously difficult; in our preliminary tests, frequency-based baselines marginally outperformed random chance when predicting 5-year horizons, largely due to exogenous shocks (e.g., COVID-19, Generative AI). However, TDA offers a different value proposition: structural diagnosis.
